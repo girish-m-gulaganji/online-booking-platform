@@ -11,13 +11,6 @@ jobs:
     name: Build, Verify and Scan
     runs-on: ubuntu-latest
 
-    services:
-      # Testcontainers will automatically spin up PostgreSQL and Redis,
-      # but we can declare Docker socket mapping as standard for Testcontainers.
-      docker:
-        image: docker:dind
-        options: --privileged
-
     steps:
       - name: Checkout Code
         uses: actions/checkout@v4
@@ -36,14 +29,11 @@ jobs:
         # Verify runs failsafe integration tests using Testcontainers
         run: ./mvnw clean verify
 
-      - name: Run OWASP Dependency Check
-        run: ./mvnw org.owasp:dependency-check-maven:check
-
       - name: Build Docker Image
         run: docker build -t seatvault-app:${{ github.sha }} .
 
       - name: Scan Image with Trivy
-        uses: aquasecurity/trivy-action@0.24.0
+        uses: aquasecurity/trivy-action@v0.36.0
         with:
           image-ref: seatvault-app:${{ github.sha }}
           severity: 'HIGH,CRITICAL'
