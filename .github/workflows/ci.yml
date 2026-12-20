@@ -22,12 +22,9 @@ jobs:
           distribution: 'temurin'
           cache: 'maven'
 
-      - name: Make Maven Wrapper Executable
-        run: chmod +x mvnw
-
       - name: Run Unit & Integration Tests (Maven Verify)
         # Verify runs failsafe integration tests using Testcontainers
-        run: ./mvnw clean verify
+        run: mvn -B clean verify
 
       - name: Build Docker Image
         run: docker build -t seatvault-app:${{ github.sha }} .
